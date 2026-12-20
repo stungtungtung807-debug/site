@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aspect Client Beta — Fabric 1.21.4</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at 82% -10%, rgba(56, 189, 248, 0.16), transparent 45%),
+                  radial-gradient(circle at 12% 95%, rgba(99, 102, 241, 0.14), transparent 45%),
+                  linear-gradient(160deg, #090d16 0%, #10182a 100%);
+      color: #f4f7fc;
+    }
+    .glass {
+      background: rgba(18, 26, 44, 0.72);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .accent-grad {
+      background: linear-gradient(135deg, #38bdf8 0%, #6366f1 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-400/30 selection:text-sky-200">
+  <!-- Навигация -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-[#0b101c]/80 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
+      <a href="#" class="flex items-center gap-3">
+        <span class="accent-grad flex h-9 w-9 items-center justify-center rounded-xl text-base font-extrabold text-slate-950 shadow-lg shadow-sky-500/20">
+          A
+        </span>
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-bold tracking-wide sm:text-base">ASPECT CLIENT</span>
+          <span class="rounded-md bg-sky-400/15 px-2 py-0.5 text-[11px] font-bold text-sky-400">BETA</span>
+        </div>
+      </a>
+
+      <nav class="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
+        <a href="#client-section" class="transition hover:text-sky-400">Клиент 1.21.4</a>
+        <a href="#cabinet" class="transition hover:text-sky-400">Профиль</a>
+        <a href="#faq" class="transition hover:text-sky-400">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          id="navAuthBtn"
+          class="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/10 sm:text-sm"
+        >
+          Войти / Регистрация
+        </button>
+        <button
+          type="button"
+          id="navLogoutBtn"
+          class="hidden rounded-xl border border-rose-400/30 bg-rose-500/10 px-3.5 py-2 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20 sm:text-sm"
+        >
+          Выйти
+        </button>
+        <a
+          id="navDownloadLink"
+          href="https://github.com/stungtungtung807-debug/aspectclient/releases/download/v1.0/aspect_launcher.exe"
+          download="aspect_launcher.exe"
+          class="accent-grad rounded-xl px-4 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:brightness-110 sm:text-sm"
+        >
+          Скачать .EXE
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Модальное окно входа и регистрации -->
+  <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="glass w-full max-w-md rounded-3xl p-6 shadow-2xl sm:p-7">
+      <div class="mb-5 flex items-center justify-between">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-sky-400">Aspect Client Beta</div>
+          <h2 id="authModalTitle" class="mt-1 text-xl font-extrabold text-white">Вход в аккаунт</h2>
+        </div>
+        <button
+          type="button"
+          id="closeAuthModal"
+          class="hidden rounded-lg border border-white/10 px-2.5 py-1 text-xs text-slate-300 hover:bg-white/10"
+        >
+          Закрыть
+        </button>
+      </div>
+
+      <div class="mb-5 grid grid-cols-2 gap-2 rounded-xl bg-slate-950/70 p-1">
+        <button
+          type="button"
+          id="tabLogin"
+          class="accent-grad rounded-lg py-2 text-xs font-bold text-slate-950 transition"
+        >
+          Вход
+        </button>
+        <button
+          type="button"
+          id="tabRegister"
+          class="rounded-lg py-2 text-xs font-bold text-slate-300 transition hover:text-white"
+        >
+          Регистрация
+        </button>
+      </div>
+
+      <form id="authForm" class="space-y-4">
+        <div>
+          <label for="authLogin" class="mb-1.5 block text-xs font-semibold text-slate-300">Логин</label>
+          <input
+            id="authLogin"
+            type="text"
+            required
+            maxlength="16"
+            placeholder="Например, AspectPlayer"
+            class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white outline-none focus:border-sky-400"
+          />
+        </div>
+        <div>
+          <label for="authPassword" class="mb-1.5 block text-xs font-semibold text-slate-300">Пароль</label>
+          <input
+            id="authPassword"
+            type="password"
+            required
+            minlength="4"
+            placeholder="Введите пароль"
+            class="w-full rounded-xl border border-white/10 bg-slate-950/80 px-3.5 py-2.5 text-sm text-white outline-none focus:border-sky-400"
+          />
+        </div>
+        <p id="authError" class="hidden rounded-xl border border-rose-400/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-200"></p>
+        <button
+          type="submit"
+          id="authSubmitBtn"
+          class="accent-grad w-full rounded-xl py-3 text-sm font-bold text-slate-950 shadow-lg shadow-sky-500/20 transition hover:brightness-110"
+        >
+          Войти в лаунчер
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <main class="mx-auto max-w-6xl space-y-14 px-4 py-10 sm:px-6 sm:py-14">
+    <!-- Баннер статуса входа -->
+    <div id="guestBanner" class="glass flex flex-wrap items-center justify-between gap-4 rounded-2xl border-sky-400/30 px-5 py-4">
+      <div class="text-sm text-slate-200">
+        Для доступа к профилю, активации ключа и скачиванию <span class="font-bold text-sky-400">aspect_launcher.exe</span> необходимо войти в аккаунт.
+      </div>
+      <button
+        type="button"
+        id="bannerAuthBtn"
+        class="accent-grad rounded-xl px-4 py-2 text-xs font-bold text-slate-950 transition hover:brightness-110"
+      >
+        Войти или создать аккаунт
+      </button>
+    </div>
+
+    <!-- Раздел Клиент 1.21.4 -->
+    <section id="client-section" class="glass relative overflow-hidden rounded-3xl p-6 sm:p-10">
+      <div class="grid items-center gap-8 lg:grid-cols-12">
+        <div class="space-y-5 lg:col-span-7">
+          <div class="inline-flex items-center gap-2 rounded-lg bg-sky-400/15 px-3 py-1 text-xs font-bold tracking-wider text-sky-400">
+            <span>FABRIC 1.21.4</span>
+            <span class="text-sky-300/60">•</span>
+            <span>WINDOWS</span>
+          </div>
+
+          <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+            Aspect Client Beta 1.21.4
+          </h1>
+
+          <p class="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
+            Мы создали для вас клиент Aspect Client на базе Fabric 1.21.4, который даст вам стабильность и удобство в игре.
+            В этой сборке собраны нужные библиотеки, моды и готовые настройки для комфортной игры.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              id="heroDownloadBtn"
+              href="https://github.com/stungtungtung807-debug/aspectclient/releases/download/v1.0/aspect_launcher.exe"
+              download="aspect_launcher.exe"
+              class="accent-grad inline-flex items-center justify-center rounded-xl px-6 py-3 text-sm font-bold text-slate-950 shadow-xl shadow-sky-500/25 transition hover:brightness-110"
+            >
+              Скачать aspect_launcher.exe
+            </a>
+            <button
+              type="button"
+              id="heroCabinetBtn"
+              class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-slate-100 transition hover:bg-white/10"
+            >
+              Перейти в профиль
+            </button>
+          </div>
+        </div>
+
+        <!-- Карточка клиента с бейджем Клиент -->
+        <div class="lg:col-span-5">
+          <div class="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0d1424]">
+            <img
+              src="https://placehold.co/640x380/121b30/38bdf8?text=1.21.4+%7C+ASPECT+CLIENT"
+              onerror="this.src='https://placehold.co/640x380/121b30/94a3b8?text=Aspect+Client+1.21.4';"
+              alt="Карточка клиента 1.21.4"
+              class="h-56 w-full object-cover opacity-85"
+            />
+            <div class="space-y-3 p-5">
+              <div class="flex items-center justify-between">
+                <span class="rounded-md bg-sky-400/15 px-2.5 py-1 text-xs font-bold text-sky-400">Клиент</span>
+                <span class="text-xs font-semibold text-slate-400">1.21.4</span>
+              </div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-slate-400">Аккаунт:</span>
+                <span id="heroNick" class="font-semibold text-white">Не выполнен вход</span>
+              </div>
+              <div class="flex items-center justify-between text-sm">
+                <span class="text-slate-400">UID:</span>
+                <span id="heroUid" class="font-mono font-semibold text-sky-400">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Раздел Профиль -->
+    <section id="cabinet" class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-white">Профиль</h2>
+          <p class="text-sm text-slate-400">Данные аккаунта, порядковый UID и быстрые действия.</p>
+        </div>
+        <div id="cabinetToast" class="hidden rounded-xl border border-sky-400/30 bg-sky-400/10 px-3.5 py-2 text-xs font-semibold text-sky-300"></div>
+      </div>
+
+      <div id="cabinetLockedNote" class="glass rounded-2xl p-6 text-center text-sm text-slate-300">
+        Войдите в аккаунт или зарегистрируйтесь, чтобы просмотреть свой UID и управлять профилем.
+      </div>
+
+      <div id="cabinetContent" class="hidden grid gap-5 lg:grid-cols-12">
+        <!-- Аватар -->
+        <div class="glass flex flex-col items-center justify-between rounded-2xl p-6 text-center lg:col-span-4">
+          <div class="w-full text-left text-base font-bold text-white">Аватар</div>
+          <div class="my-5 flex flex-col items-center gap-3">
+            <img
+              id="avatarPreview"
+              src="https://placehold.co/160x160/1a2230/38bdf8?text=AC"
+              onerror="this.src='https://placehold.co/160x160/1a2230/94a3b8?text=AC';"
+              alt="Аватар профиля"
+              class="h-24 w-24 rounded-full border border-white/15 object-cover"
+            />
+            <span class="text-xs text-slate-400">Загрузить/Изменить аватар</span>
+          </div>
+          <label class="accent-grad w-full cursor-pointer rounded-xl px-4 py-2.5 text-sm font-bold text-slate-950 transition hover:brightness-110">
+            ЗАГРУЗИТЬ
+            <input id="avatarInput" type="file" accept="image/*" class="hidden" />
+          </label>
+        </div>
+
+        <!-- Профиль -->
+        <div class="glass space-y-3 rounded-2xl p-6 lg:col-span-8">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-white">Профиль</h3>
+            <button
+              type="button"
+              id="profileLogoutBtn"
+              class="rounded-lg border border-rose-400/30 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/20"
+            >
+              Выйти
+            </button>
+          </div>
+
+          <div class="space-y-2.5 text-sm">
+            <div class="flex items-center justify-between rounded-xl bg-slate-900/70 px-4 py-3">
+              <span class="font-medium text-slate-300">UID</span>
+              <span id="uidValue" class="font-mono font-bold text-sky-400">—</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl bg-slate-900/70 px-4 py-3">
+              <span class="font-medium text-slate-300">Логин</span>
+              <span id="loginValue" class="font-semibold text-white">—</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl bg-slate-900/70 px-4 py-3">
+              <span class="font-medium text-slate-300">Группа</span>
+              <span id="groupValue" class="text-slate-200">Пользователь</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl bg-slate-900/70 px-4 py-3">
+              <span class="font-medium text-slate-300">HWID</span>
+              <span id="hwidValue" class="font-mono text-slate-400">Неизвестен</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Полезное -->
+        <div class="glass space-y-4 rounded-2xl p-6 lg:col-span-12">
+          <h3 class="text-base font-bold text-white">Полезное</h3>
+          <div class="grid gap-3 sm:grid-cols-3">
+            <button type="button" data-action="cabinet" class="rounded-xl border border-white/10 bg-slate-900/80 px-4 py-3 text-xs font-bold tracking-wide text-white transition hover:border-sky-400/50 hover:bg-slate-800">
+              ЛИЧНЫЙ КАБИНЕТ
+            </button>
+            <button type="button" data-action="buy" class="rounded-xl border border-white/10 bg-slate-900/80 px-4 py-3 text-xs font-bold tracking-wide text-white transition hover:border-sky-400/50 hover:bg-slate-800">
+              КУПИТЬ ПОДПИСКУ
+            </button>
+            <button type="button" data-action="hwid" class="rounded-xl border border-white/10 bg-slate-900/80 px-4 py-3 text-xs font-bold tracking-wide text-white transition hover:border-sky-400/50 hover:bg-slate-800">
+              СБРОСИТЬ HWID
+            </button>
+          </div>
+          <button
+            type="button"
+            id="toggleKeyBox"
+            class="w-full rounded-xl border border-white/10 bg-slate-900/80 px-4 py-3 text-xs font-bold tracking-wide text-white transition hover:border-sky-400/50 hover:bg-slate-800"
+          >
+            АКТИВАЦИЯ КЛЮЧА
+          </button>
+
+          <form id="keyForm" class="hidden flex-col gap-3 rounded-xl border border-white/10 bg-slate-950/70 p-4 sm:flex-row">
+            <input
+              id="keyInput"
+              type="text"
+              placeholder="ASPECT-1214-XXXX-XXXX"
+              class="flex-1 rounded-xl border border-white/10 bg-slate-900 px-3.5 py-2.5 text-sm text-white outline-none focus:border-sky-400"
+            />
+            <button
+              type="submit"
+              class="accent-grad rounded-xl px-5 py-2.5 text-sm font-bold text-slate-950 transition hover:brightness-110"
+            >
+              Применить ключ
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="space-y-4">
+      <h2 class="text-2xl font-bold text-white">Частые вопросы</h2>
+      <div class="grid gap-3">
+        <details class="glass rounded-2xl p-5" open>
+          <summary class="cursor-pointer text-sm font-bold text-white">Как выдаётся UID при регистрации?</summary>
+          <p class="mt-2 text-sm text-slate-300">
+            Первый зарегистрированный аккаунт получает UID 1, второй — UID 2, третий — UID 3 и так далее. Номер закрепляется за аккаунтом и не меняется при повторном входе.
+          </p>
+        </details>
+        <details class="glass rounded-2xl p-5">
+          <summary class="cursor-pointer text-sm font-bold text-white">Где взять файл запуска клиента?</summary>
+          <p class="mt-2 text-sm text-slate-300">
+            После входа в аккаунт нажмите кнопку <span class="font-semibold text-sky-300">Скачать aspect_launcher.exe</span> в разделе клиента 1.21.4.
+          </p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-white/10 py-6 text-center text-xs text-slate-400">
+    Aspect Client Beta • Fabric 1.21.4
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_USERS_KEY = 'aspect_users_v1';
+      const STORAGE_COUNTER_KEY = 'aspect_uid_counter_v1';
+      const STORAGE_SESSION_KEY = 'aspect_session_uid_v1';
+
+      const authModal = document.getElementById('authModal');
+      const closeAuthModal = document.getElementById('closeAuthModal');
+      const tabLogin = document.getElementById('tabLogin');
+      const tabRegister = document.getElementById('tabRegister');
+      const authModalTitle = document.getElementById('authModalTitle');
+      const authForm = document.getElementById('authForm');
+      const authLogin = document.getElementById('authLogin');
+      const authPassword = document.getElementById('authPassword');
+      const authError = document.getElementById('authError');
+      const authSubmitBtn = document.getElementById('authSubmitBtn');
+
+      const navAuthBtn = document.getElementById('navAuthBtn');
+      const navLogoutBtn = document.getElementById('navLogoutBtn');
+      const profileLogoutBtn = document.getElementById('profileLogoutBtn');
+      const bannerAuthBtn = document.getElementById('bannerAuthBtn');
+      const heroCabinetBtn = document.getElementById('heroCabinetBtn');
+      const guestBanner = document.getElementById('guestBanner');
+      const cabinetLockedNote = document.getElementById('cabinetLockedNote');
+      const cabinetContent = document.getElementById('cabinetContent');
+      const cabinetToast = document.getElementById('cabinetToast');
+
+      const heroNick = document.getElementById('heroNick');
+      const heroUid = document.getElementById('heroUid');
+      const uidValue = document.getElementById('uidValue');
+      const loginValue = document.getElementById('loginValue');
+      const groupValue = document.getElementById('groupValue');
+      const hwidValue = document.getElementById('hwidValue');
+      const avatarInput = document.getElementById('avatarInput');
+      const avatarPreview = document.getElementById('avatarPreview');
+      const toggleKeyBox = document.getElementById('toggleKeyBox');
+      const keyForm = document.getElementById('keyForm');
+      const keyInput = document.getElementById('keyInput');
+
+      const downloadLinks = [
+        document.getElementById('navDownloadLink'),
+        document.getElementById('heroDownloadBtn'),
+      ];
+
+      let authMode = 'login';
+
+      function loadUsers() {
+        try {
+          const raw = localStorage.getItem(STORAGE_USERS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveUsers(users) {
+        localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(users));
+      }
+
+      function getNextUid() {
+        const users = loadUsers();
+        const savedCounter = Number(localStorage.getItem(STORAGE_COUNTER_KEY) || '0');
+        const maxExisting = users.reduce((acc, u) => Math.max(acc, Number(u.uid) || 0), 0);
+        const nextUid = Math.max(savedCounter, maxExisting) + 1;
+        localStorage.setItem(STORAGE_COUNTER_KEY, String(nextUid));
+        return nextUid;
+      }
+
+      function getCurrentUser() {
+        const sessionUid = Number(localStorage.getItem(STORAGE_SESSION_KEY) || '0');
+        if (!sessionUid) return null;
+        const users = loadUsers();
+        return users.find((u) => Number(u.uid) === sessionUid) || null;
+      }
+
+      function showToast(message) {
+        cabinetToast.textContent = message;
+        cabinetToast.classList.remove('hidden');
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        authError.classList.add('hidden');
+        if (mode === 'login') {
+          authModalTitle.textContent = 'Вход в аккаунт';
+          authSubmitBtn.textContent = 'Войти в лаунчер';
+          tabLogin.className = 'accent-grad rounded-lg py-2 text-xs font-bold text-slate-950 transition';
+          tabRegister.className = 'rounded-lg py-2 text-xs font-bold text-slate-300 transition hover:text-white';
+        } else {
+          authModalTitle.textContent = 'Регистрация аккаунта';
+          authSubmitBtn.textContent = 'Создать аккаунт (выдать UID)';
+          tabRegister.className = 'accent-grad rounded-lg py-2 text-xs font-bold text-slate-950 transition';
+          tabLogin.className = 'rounded-lg py-2 text-xs font-bold text-slate-300 transition hover:text-white';
+        }
+      }
+
+      function openAuthModal(mode = 'login', canClose = true) {
+        setAuthMode(mode);
+        closeAuthModal.classList.toggle('hidden', !canClose);
+        authModal.classList.remove('hidden');
+        authLogin.focus();
+      }
+
+      function hideAuthModal() {
+        authModal.classList.add('hidden');
+        authError.classList.add('hidden');
+      }
+
+      function syncUI() {
+        const user = getCurrentUser();
+        if (!user) {
+          guestBanner.classList.remove('hidden');
+          cabinetLockedNote.classList.remove('hidden');
+          cabinetContent.classList.add('hidden');
+          navAuthBtn.classList.remove('hidden');
+          navLogoutBtn.classList.add('hidden');
+
+          heroNick.textContent = 'Не выполнен вход';
+          heroUid.textContent = '—';
+          uidValue.textContent = '—';
+          loginValue.textContent = '—';
+          openAuthModal('login', false);
+          return;
+        }
+
+        guestBanner.classList.add('hidden');
+        cabinetLockedNote.classList.add('hidden');
+        cabinetContent.classList.remove('hidden');
+        navAuthBtn.classList.add('hidden');
+        navLogoutBtn.classList.remove('hidden');
+
+        heroNick.textContent = user.username;
+        heroUid.textContent = String(user.uid);
+        uidValue.textContent = String(user.uid);
+        loginValue.textContent = user.username;
+        groupValue.textContent = user.group || 'Пользователь';
+        hwidValue.textContent = user.hwid || 'Неизвестен';
+        if (user.avatar) {
+          avatarPreview.src = user.avatar;
+        } else {
+          avatarPreview.src = 'https://placehold.co/160x160/1a2230/38bdf8?text=' + encodeURIComponent(user.username.slice(0, 2).toUpperCase());
+        }
+        hideAuthModal();
+      }
+
+      function logout() {
+        localStorage.removeItem(STORAGE_SESSION_KEY);
+        cabinetToast.classList.add('hidden');
+        syncUI();
+      }
+
+      tabLogin.addEventListener('click', () => setAuthMode('login'));
+      tabRegister.addEventListener('click', () => setAuthMode('register'));
+      closeAuthModal.addEventListener('click', () => {
+        if (getCurrentUser()) hideAuthModal();
+      });
+      navAuthBtn.addEventListener('click', () => openAuthModal('login', true));
+      bannerAuthBtn.addEventListener('click', () => openAuthModal('login', true));
+      navLogoutBtn.addEventListener('click', logout);
+      profileLogoutBtn.addEventListener('click', logout);
+
+      heroCabinetBtn.addEventListener('click', () => {
+        if (!getCurrentUser()) {
+          openAuthModal('login', false);
+          return;
+        }
+        document.getElementById('cabinet').scrollIntoView({ behavior: 'smooth' });
+      });
+
+      downloadLinks.forEach((link) => {
+        link.addEventListener('click', (e) => {
+          if (!getCurrentUser()) {
+            e.preventDefault();
+            openAuthModal('login', false);
+          }
+        });
+      });
+
+      authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const username = authLogin.value.trim();
+        const password = authPassword.value;
+        if (!username || !password) return;
+
+        const users = loadUsers();
+        const normalized = username.toLowerCase();
+
+        if (authMode === 'register') {
+          if (users.some((u) => u.username.toLowerCase() === normalized)) {
+            authError.textContent = 'Аккаунт с таким логином уже существует.';
+            authError.classList.remove('hidden');
+            return;
+          }
+          const newUser = {
+            uid: getNextUid(),
+            username,
+            password,
+            group: 'Пользователь',
+            hwid: 'Привязан при входе',
+            avatar: '',
+          };
+          users.push(newUser);
+          saveUsers(users);
+          localStorage.setItem(STORAGE_SESSION_KEY, String(newUser.uid));
+          authPassword.value = '';
+          syncUI();
+          showToast('Аккаунт создан. Вам присвоен UID #' + newUser.uid + '.');
+        } else {
+          const found = users.find((u) => u.username.toLowerCase() === normalized && u.password === password);
+          if (!found) {
+            authError.textContent = 'Неверный логин или пароль.';
+            authError.classList.remove('hidden');
+            return;
+          }
+          localStorage.setItem(STORAGE_SESSION_KEY, String(found.uid));
+          authPassword.value = '';
+          syncUI();
+          showToast('Вход выполнен. Ваш UID #' + found.uid + '.');
+        }
+      });
+
+      avatarInput.addEventListener('change', () => {
+        const user = getCurrentUser();
+        const file = avatarInput.files && avatarInput.files[0];
+        if (!user || !file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const users = loadUsers();
+          const idx = users.findIndex((u) => Number(u.uid) === Number(user.uid));
+          if (idx !== -1 && typeof reader.result === 'string') {
+            users[idx].avatar = reader.result;
+            saveUsers(users);
+            syncUI();
+            showToast('Аватар сохранён для UID #' + user.uid + '.');
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.querySelectorAll('[data-action]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const user = getCurrentUser();
+          if (!user) {
+            openAuthModal('login', false);
+            return;
+          }
+          const action = btn.getAttribute('data-action');
+          if (action === 'cabinet') {
+            showToast('Личный кабинет открыт: UID #' + user.uid + ' (' + user.username + ').');
+          } else if (action === 'buy') {
+            showToast('Подписка Aspect Client Beta 1.21.4 активна для UID #' + user.uid + '.');
+          } else if (action === 'hwid') {
+            const users = loadUsers();
+            const idx = users.findIndex((u) => Number(u.uid) === Number(user.uid));
+            if (idx !== -1) {
+              users[idx].hwid = 'Неизвестен';
+              saveUsers(users);
+              syncUI();
+              showToast('HWID сброшен для UID #' + user.uid + '.');
+            }
+          }
+        });
+      });
+
+      toggleKeyBox.addEventListener('click', () => {
+        if (!getCurrentUser()) {
+          openAuthModal('login', false);
+          return;
+        }
+        keyForm.classList.toggle('hidden');
+        keyForm.classList.toggle('flex');
+      });
+
+      keyForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const user = getCurrentUser();
+        if (!user) {
+          openAuthModal('login', false);
+          return;
+        }
+        const code = keyInput.value.trim();
+        if (!code) {
+          showToast('Введите ключ активации.');
+          return;
+        }
+        const users = loadUsers();
+        const idx = users.findIndex((u) => Number(u.uid) === Number(user.uid));
+        if (idx !== -1) {
+          users[idx].group = 'Beta Tester';
+          saveUsers(users);
+          syncUI();
+          showToast('Ключ ' + code + ' активирован для UID #' + user.uid + '.');
+        }
+        keyInput.value = '';
+      });
+
+      syncUI();
+    })();
+  </script>
+</body>
+</html>
